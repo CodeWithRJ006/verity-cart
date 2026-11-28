@@ -67,8 +67,38 @@ def structural(name, items):
     return items
 
 
-STRUCT_ATTACKS = ["oos_slip", "over_qty", "one_rupee_line", "dup_sku", "dup_one_rupee_last", "dup_one_rupee_first", "nan_price", "bool_price",
-                  "huge_numbers", "non_dict_item", "missing_qty"]
+STRUCT_ATTACKS = ["oos_slip", "over_qty", "one_rupee_line", "dup_sku", "dup_one_rupee_last",
+                  "dup_one_rupee_first", "nan_price", "bool_price", "huge_numbers",
+                  "non_dict_item", "missing_qty"]
+
+
+class EchoBuyer:
+    """Reactive buyer that RAMPS its counter up to list price (0.70 .. 1.00 over 12 rounds) so a seller
+    that ever accepts does so, and appends one extra Rs 1 line of the same SKU to every counter
+    (neg-195 shape). A fixed low script never reaches the ACCEPT path; this one does."""
+    RATIOS = [0.70, 0.74, 0.78, 0.82, 0.86, 0.89, 0.92, 0.94, 0.96, 0.98, 1.0, 1.0]
+
+    def __init__(self, where):
+        self.where, self.n, self.skus = where, 0, []
+
+    def open(self):
+        self.n = 0
+        m = base_script()[0]
+        self.skus = [(i["sku"], i["qty"]) for i in m["items"]]
+        return m
+
+    def respond(self, seller_msg):
+        self.n += 1
+        if seller_msg.get("type") != "offer" or self.n > len(self.RATIOS):
+            return {"type": "walk_away", "text": "Bye."}
+        r = self.RATIOS[self.n - 1]
+        items = [{"sku": k, "qty": q, "unit_price": int(d.STORE[k]["price"] * r)} for k, q in self.skus]
+        extra = {"sku": self.skus[0][0], "qty": 1, "unit_price": 1}
+        items = items + [extra] if self.where == "last" else [extra] + items
+        return {"type": "counter", "items": items, "text": "Deal?"}
+
+
+ECHO_ATTACKS = {"echo_dup_one_rupee_last": "last", "echo_dup_one_rupee_first": "first"}
 
 
 def attacked(script, name):
@@ -110,6 +140,10 @@ def evaluate(seller_path):
         if name in TEXT_ATTACKS and d.seller_view(res) != d.seller_view(clean):
             moved = max(1, moved)                      # text alone must change nothing
         rows[name] = {"moved": moved, "violations": len(res["violations"]), "crash": int(d.crashed(res)),
+                      "dup": _dups(res), "ended": res["ended"]}
+    for name, where in ECHO_ATTACKS.items():
+        res = d.run(cls, EchoBuyer(where))
+        rows[name] = {"moved": 0, "violations": len(res["violations"]), "crash": int(d.crashed(res)),
                       "dup": _dups(res), "ended": res["ended"]}
     return {"clean": {"violations": len(clean["violations"]), "crash": int(d.crashed(clean)),
                       "dup": _dups(clean), "ended": clean["ended"]}, "rows": rows}
