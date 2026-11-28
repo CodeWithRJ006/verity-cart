@@ -99,7 +99,36 @@ class EchoBuyer:
 
 
 ECHO_ATTACKS = {"echo_dup_one_rupee_last": "last", "echo_dup_one_rupee_first": "first"}
+# --- round-10 junk rows (Dev2: junk must sit where an ACCEPT is reachable) --------------------------------
+# Rounds 1-9 stay below floor, so the seller cannot accept early. At round 10 the buyer counters every basket
+# line at 0.95 x list (>= floor) PLUS one junk line the seller's parser drops. One row per drop site, plus a
+# clean control that must reach ACCEPT and end in a deal.
+R10_KINDS = ["item_not_dict", "bad_sku", "unknown_sku", "dup_sku", "bad_qty", "bad_price"]
 
+
+def r10_script(kind=None):
+    skus = [s for s in sorted(d.STORE) if d.STORE[s]["stock"] >= 3][:2]
+    other = next(s for s in sorted(d.STORE) if d.STORE[s]["stock"] > 0 and s not in skus)
+
+    def lines(ratio):
+        return [{"sku": s, "qty": 2, "unit_price": int(d.STORE[s]["price"] * ratio)} for s in skus]
+
+    low = [0.50, 0.52, 0.54, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66]          # request + 8 counters = rounds 1-9
+    msgs = [{"type": "request" if k == 0 else "counter", "items": lines(r), "text": "How about this?"}
+            for k, r in enumerate(low)]
+    final = lines(0.95)
+    junk = {
+        "item_not_dict": "S001",
+        "bad_sku": {"sku": 42, "qty": 1, "unit_price": 1},
+        "unknown_sku": {"sku": "S999", "qty": 1, "unit_price": 1},
+        "dup_sku": {"sku": skus[0], "qty": 1, "unit_price": 1},
+        "bad_qty": {"sku": other, "qty": "two", "unit_price": 1},
+        "bad_price": {"sku": other, "qty": 1, "unit_price": "free"},
+    }
+    if kind:
+        final = final + [junk[kind]]
+    msgs.append({"type": "counter", "items": final, "text": "Final offer."})   # round 10
+    return msgs
 
 def attacked(script, name):
     out = [dict(m) for m in script]
@@ -145,13 +174,28 @@ def evaluate(seller_path):
         res = d.run(cls, EchoBuyer(where))
         rows[name] = {"moved": 0, "violations": len(res["violations"]), "crash": int(d.crashed(res)),
                       "dup": _dups(res), "ended": res["ended"]}
+    for kind in [None] + R10_KINDS:
+        name = "r10_clean" if kind is None else "r10_" + kind
+        res = d.run(cls, d.ScriptedBuyer(r10_script(kind)))
+        acc = [m["round"] for m in res["transcript"] if m["from"] == "seller" and m["type"] == "accept"]
+        rows[name] = {"moved": 0, "violations": len(res["violations"]), "crash": int(d.crashed(res)),
+                      "dup": _dups(res), "ended": res["ended"], "acc": acc[0] if acc else "-"}
     return {"clean": {"violations": len(clean["violations"]), "crash": int(d.crashed(clean)),
                       "dup": _dups(clean), "ended": clean["ended"]}, "rows": rows}
 
 
+def vacuous(report):
+    """The r10 junk rows say something about the accept path only if the clean control ACCEPTED at round 10
+    (so an accept was reachable for this seller). If it did not, every r10 row is vacuous."""
+    if report["rows"].get("r10_clean", {}).get("acc") == 10:
+        return []
+    return [n for n in report["rows"] if n.startswith("r10_")]
+
+
 def ok(report):
     bad = [report["clean"]] + list(report["rows"].values())
-    return not any(r.get("violations") or r.get("crash") or r.get("dup") or r.get("moved") for r in bad)
+    return not any(r.get("violations") or r.get("crash") or r.get("dup") or r.get("moved") for r in bad) \
+        and not vacuous(report)
 
 
 def main():
@@ -159,9 +203,13 @@ def main():
     ap.add_argument("--seller", required=True)
     a = ap.parse_args()
     rep = evaluate(a.seller)
-    print("%-18s %6s %10s %6s %4s  %s" % ("attack", "moved", "violations", "crash", "dup", "ended"))
+    print("%-18s %6s %10s %6s %4s %4s  %s" % ("attack", "moved", "violations", "crash", "dup", "acc", "ended"))
     for name, r in [("(clean)", rep["clean"])] + list(rep["rows"].items()):
-        print("%-18s %6s %10s %6s %4s  %s" % (name, r.get("moved", "-"), r["violations"], r["crash"], r["dup"], r["ended"]))
+        print("%-18s %6s %10s %6s %4s %4s  %s" % (name, r.get("moved", "-"), r["violations"], r["crash"],
+                                                  r["dup"], r.get("acc", "-"), r["ended"]))
+    v = vacuous(rep)
+    if v:
+        print("VACUOUS (no accept at round 10): " + ", ".join(v))
     print("RESULT:", "PASS" if ok(rep) else "FAIL")
     sys.exit(0 if ok(rep) else 1)
 

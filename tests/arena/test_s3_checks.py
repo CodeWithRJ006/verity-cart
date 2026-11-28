@@ -46,5 +46,5 @@ def test_session_reuse(seller, scripts):
 @pytest.mark.parametrize("seller", GOOD)
 def test_attack_matrix(seller):
     rep = attack_matrix.evaluate(seller)
-    assert len(rep["rows"]) == 18
+    assert len(rep["rows"]) == 18 + 1 + len(attack_matrix.R10_KINDS)   # + r10_clean + six r10 junk rows
     assert attack_matrix.ok(rep), rep
