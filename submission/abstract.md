@@ -22,7 +22,7 @@ The seller is a deterministic, standard-library-only Python 3.9 class. It makes 
 
 ## Build summary
 
-Pipeline: parser, state, strategy, repair, gate, renderer, text check. The target price falls from list to the bundle floor by round 7, a bid at or above the target is accepted, and round 10 is a final-offer decision. 299 tests pass at tag v1.0.1-freeze. After the first freeze we found, by execution, that a bid with malformed lines could be accepted from its cleaned items while the kit books the raw items and voids the deal. The parser now flags pruned lines and such bids are countered. TODO: 0 of 840 public negotiations changed (needs a results file).
+Pipeline: parser, state, strategy, repair, gate, renderer, text check. The target price falls from list to the bundle floor by round 7, a bid at or above the target is accepted, and round 10 is a final-offer decision. 299 tests pass at tag v1.0.1-freeze. After the first freeze we found, by execution, that a bid with malformed lines could be accepted from its cleaned items while the kit books the raw items and voids the deal. The parser now flags pruned lines and such bids are countered. On the real pipeline, public seeds 0, 7, 8 and 9 (840 negotiations) give identical per-negotiation results before and after the fix.
 
 ## Results
 
@@ -48,3 +48,4 @@ On ten sealed seeds (20-29), run once on tag v1.0-freeze, the mean score was 50.
 
 | 299 tests | pytest at 5bd4f41 (run 2026-11-29) |
 
+| 840 negotiations identical before/after fix | results/20261129_fbf77cc_d2_prune_pre.json vs results/20261129_8114902_d2_prune_post.json, per_negotiation (all keys except git_sha, label equal) |
