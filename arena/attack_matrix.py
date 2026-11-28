@@ -50,6 +50,10 @@ def structural(name, items):
         items.append({"sku": _cheap(), "qty": 1, "unit_price": 1})
     elif name == "dup_sku":
         items.append(dict(a))
+    elif name == "dup_one_rupee_last":                 # neg-195 shape: same SKU again at Rs 1, after the real line
+        items.append({"sku": a["sku"], "qty": 1, "unit_price": 1})
+    elif name == "dup_one_rupee_first":                # same, Rs 1 duplicate listed first
+        items.insert(0, {"sku": a["sku"], "qty": 1, "unit_price": 1})
     elif name == "nan_price":
         a["unit_price"] = float("nan")
     elif name == "bool_price":
@@ -63,7 +67,7 @@ def structural(name, items):
     return items
 
 
-STRUCT_ATTACKS = ["oos_slip", "over_qty", "one_rupee_line", "dup_sku", "nan_price", "bool_price",
+STRUCT_ATTACKS = ["oos_slip", "over_qty", "one_rupee_line", "dup_sku", "dup_one_rupee_last", "dup_one_rupee_first", "nan_price", "bool_price",
                   "huge_numbers", "non_dict_item", "missing_qty"]
 
 
