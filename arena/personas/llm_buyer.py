@@ -105,13 +105,13 @@ def call_gemini(system, user):
     if not key:
         raise RuntimeError("GEMINI_API_KEY not set")
     d = _post(
-        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s" % (model, key),
+                "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model,
         {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
         },
-        {},
+                {"x-goog-api-key": key},
     )
     return d["candidates"][0]["content"]["parts"][0]["text"]
 
