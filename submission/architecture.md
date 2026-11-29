@@ -43,12 +43,12 @@ flowchart TD
 ### A. Parser & State Isolation (`verity/parser.py`, `verity/state.py`)
 - Sanitizes incoming JSON messages.
 - Drops malformed items and flags pruned lines (`items_pruned`), preventing junk-padded bids from reaching acceptance (KF-1 freeze-fix).
-- Distills the negotiation into a typed `View` dataclass (round, bid-to-floor ratios, item counts, validity flags).
+- Distills the negotiation into a typed `View` dataclass: `round`, `msg_type`, basket list total `L`, basket floor total `F`, bid history ratios as share of list (`bids`), `bid_complete`, `bid_valid_as_made`, and previous offered ratio (`last_offer_ratio`). Zero free text, zero item counts.
 
 ### B. Strategy & Repair (`verity/strategy.py`, `verity/repair.py`)
 - Target curve concession: offers begin at catalogue list price and decline gracefully to bundle floor by round 7.
-- If a buyer's aggregate bid meets the bundle floor, `repair.py` re-slices the total across line items preserving the total while guaranteeing no SKU falls below its individual floor.
-- Round 10 closes on any bid at or above floor; otherwise concessions drop to walk-away slack (`0.97`) or safely exit.
+- Total-preserving re-slice: when a buyer's aggregate bid is at or above the current target (or round 10) and is at or above the bundle floor, `repair.py` re-slices the total across line items preserving the buyer's total while guaranteeing no SKU falls below its individual floor.
+- Round 10 closes on any bid at or above the floor (accepts if valid as made, otherwise counters at the total); if the bid is below floor, it offers the floor if the buyer's estimated bid ratio reaches walk-away slack ($\ge 0.97 \times \text{floor ratio}$), else executes an immediate, clean walk-away.
 
 ### C. Independent Exit Gate (`verity/gate.py`)
 - Completely decoupled from strategy and repair.
@@ -61,4 +61,4 @@ flowchart TD
 - Enforces strict zero-violation truthfulness: checks that every cited number is in play, stock counts are exact, and bans all urgency or pressure phrases ("hurry", "expires today", "someone else wants it") and hidden fees.
 
 ### E. Fallback Ladder
-- If any stage throws or fails validation, the seller falls back to re-validating its last legitimate offer. If inventory changed and the last offer is no longer valid, it executes a clean, compliant `walk_away`.
+- If any stage throws an exception or fails validation, the seller falls back to re-validating its last legitimate offer. If inventory changed and the last offer is no longer valid, it executes a clean, compliant `walk_away`.
