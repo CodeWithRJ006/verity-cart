@@ -21,7 +21,6 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(KIT))
 import buyers as B  # noqa: E402
 import run_arena as R  # noqa: E402
-from provenance import provenance_info
 from harness import load_class, load_policy, load_store, run_negotiation  # noqa: E402
 
 
