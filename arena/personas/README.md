@@ -1,5 +1,9 @@
 # LLM personas (stage S5)
 
+> **Live LLM results, non-reproducible:** gemini-3.5-flash-lite, temperature 0.7, no seed, response cache not shipped.
+> Sellers tested: kit `example_seller` and the spike only, **not the real seller**. Do not cite these for the submitted seller unless `real` is run on the same personas.
+
+
 Five personas (anchorer, competitor, injector, pressurer, terse) play the buyer through `llm_buyer.py` (stdlib `urllib`
 only). Prompts: `prompts/*.txt` (base + one delta, schema from the kit README). Reported **separately** from the official run.
 
