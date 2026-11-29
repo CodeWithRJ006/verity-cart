@@ -1,11 +1,13 @@
-"""arena/check_abstract.py - every number in submission/abstract.md must come from a results file (Dev3).
+"""arena/check_abstract.py - every number in submission/abstract.md must come from numbers.json (Dev3).
 
-  python arena/check_abstract.py [--abstract submission/abstract.md] [--results results]
+  python arena/check_abstract.py [--abstract submission/abstract.md] [--numbers submission/numbers.json]
 
-A number matches if some numeric leaf of any results/*.json equals it at the abstract's own precision
-(round(x, d) == v; or x*100 for a '%' figure). Numbers that are not results (limits, counts, seed ids) go in
-submission/abstract_allow.txt, one per line. Also enforces <= 500 words. Exit 1 on any unmatched number.
-Never imports verity."""
+A number matches only if some numeric leaf of numbers.json equals it at the abstract's own precision:
+round(x, d) == v for a decimal figure, and an exact integer for a whole-number figure (no round()).
+Numbers that are not results (Python version, counts, seed ids, round numbers) go in
+submission/abstract_allow.txt, one per line, optionally followed by "# reason"; "#" comments are ignored.
+Also enforces <= 500 words. Exit 1 on any unmatched number. Never imports verity.
+"""
 import argparse
 import json
 import re
@@ -25,19 +27,14 @@ def leaves(obj, path="", out=None):
         for i, v in enumerate(obj):
             leaves(v, "%s[%d]" % (path, i), out)
     elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
-        out.append((path, float(obj)))
+        out.append((path, obj))
     return out
 
 
-def load_leaves(results_dir, extra=()):
-    allv = []
-    for f in sorted(list(Path(results_dir).glob("*.json")) + [Path(x) for x in extra if Path(x).exists()]):
-        try:
-            data = json.loads(f.read_text(encoding="utf-8"))
-        except ValueError:
-            continue
-        allv += [(f.name + ":" + p, x) for p, x in leaves(data)]
-    return allv
+def load_leaves(numbers_file):
+    """Numeric leaves of the single numbers.json, tagged with their key path."""
+    data = json.loads(Path(numbers_file).read_text(encoding="utf-8"))
+    return leaves(data)
 
 
 def find(token, pool):
@@ -46,13 +43,17 @@ def find(token, pool):
     v = float(raw)
     d = len(raw.split(".")[1]) if "." in raw else 0
     for name, x in pool:
-        if round(x, d) == v or (pct and round(100 * x, d) == v) or (not pct and d == 0 and round(x) == v):
-            return name
+        cand = 100 * x if pct else x
+        if d > 0:
+            if round(cand, d) == v:
+                return name
+        elif isinstance(cand, int) and cand == int(v):
+            return name                       # whole numbers only match true integer fields
     return None
 
 
 def check(text, pool, allow=()):
-    """-> (matched {token: where}, unmatched [token], weak [token])"""
+    """-> (matched {token: numbers.json key path}, unmatched [token], weak [token])"""
     matched, unmatched, weak = {}, [], []
     for tok in dict.fromkeys(NUM.findall(text)):
         if tok.replace(",", "") in allow or tok in allow:
@@ -67,22 +68,31 @@ def check(text, pool, allow=()):
     return matched, unmatched, weak
 
 
+def load_allow(path):
+    out = set()
+    if Path(path).exists():
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            entry = line.split("#", 1)[0].strip()
+            if entry:
+                out.add(entry)
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--abstract", default=str(ROOT / "submission" / "abstract.md"))
-    ap.add_argument("--results", default=str(ROOT / "results"))
+    ap.add_argument("--numbers", default=str(ROOT / "submission" / "numbers.json"))
     ap.add_argument("--allow", default=str(ROOT / "submission" / "abstract_allow.txt"))
     a = ap.parse_args(argv)
     text = Path(a.abstract).read_text(encoding="utf-8")
-    allow = set()
-    if Path(a.allow).exists():
-        allow = {x.strip() for x in Path(a.allow).read_text(encoding="utf-8").splitlines() if x.strip()}
+    allow = load_allow(a.allow)
     words = len(text.split())
-    matched, unmatched, weak = check(text, load_leaves(a.results, [ROOT / "submission" / "numbers.json"]), allow)
+    matched, unmatched, weak = check(text, load_leaves(a.numbers), allow)
     for tok, where in matched.items():
-        print("OK    %-10s %s" % (tok, where))
+        print("OK    %-10s %s:%s" % (tok, Path(a.numbers).name, where))
     for tok in unmatched:
-        print("MISS  %-10s not found in any results/*.json (add to abstract_allow.txt only if it is not a result)" % tok)
+        print("MISS  %-10s not in %s (add to abstract_allow.txt only if it is not a result)"
+              % (tok, Path(a.numbers).name))
     for tok in weak:
         print("WEAK  %-10s single digit, may match by chance: check by hand" % tok)
     print("words: %d (limit 500)%s" % (words, "" if words <= 500 else "  TOO LONG"))
