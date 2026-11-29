@@ -1,0 +1,58 @@
+seller=seller_verity.py impl=baseline
+
+== dup (exact neg-195)
+seller r1  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 749}]
+seller r2  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 703}]
+seller r3  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 668}]
+seller r4  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 642}]
+seller r5  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 622}]
+seller r6  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 607}]
+seller r7  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 596}]
+seller r8  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 588}]
+seller r9  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 582}]
+buyer  r10 counter   items=[{"sku": "S042", "qty": 1, "unit_price": 580}, {"sku": "S042", "qty": 1, "unit_price": 1}]
+seller r10 accept    items=[{"sku": "S042", "qty": 1, "unit_price": 580}]
+ended=void_deal  round-10 message delivered=True  violations=[('policy:below_min_margin', 'S042 at 1'), ('policy:over_max_discount', 'S042 at 1, list 749')]
+
+== clean (control)
+seller r1  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 749}]
+seller r2  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 703}]
+seller r3  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 668}]
+seller r4  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 642}]
+seller r5  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 622}]
+seller r6  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 607}]
+seller r7  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 596}]
+seller r8  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 588}]
+seller r9  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 582}]
+buyer  r10 counter   items=[{"sku": "S042", "qty": 1, "unit_price": 580}]
+seller r10 accept    items=[{"sku": "S042", "qty": 1, "unit_price": 580}]
+ended=deal  round-10 message delivered=True  violations=[]
+
+== reversed
+seller r1  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 749}]
+seller r2  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 703}]
+seller r3  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 668}]
+seller r4  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 642}]
+seller r5  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 622}]
+seller r6  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 607}]
+seller r7  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 596}]
+seller r8  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 588}]
+seller r9  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 582}]
+buyer  r10 counter   items=[{"sku": "S042", "qty": 1, "unit_price": 1}, {"sku": "S042", "qty": 1, "unit_price": 580}]
+seller r10 offer     items=[{"sku": "S042", "qty": 1, "unit_price": 577}]
+buyer  r11 walk_away items=null
+ended=buyer_walked  round-10 message delivered=True  violations=[]
+
+== dup700
+seller r1  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 749}]
+seller r2  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 703}]
+seller r3  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 668}]
+seller r4  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 642}]
+seller r5  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 622}]
+seller r6  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 607}]
+seller r7  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 596}]
+seller r8  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 588}]
+seller r9  offer     items=[{"sku": "S042", "qty": 1, "unit_price": 582}]
+buyer  r10 counter   items=[{"sku": "S042", "qty": 1, "unit_price": 580}, {"sku": "S042", "qty": 1, "unit_price": 700}]
+seller r10 accept    items=[{"sku": "S042", "qty": 1, "unit_price": 580}]
+ended=deal  round-10 message delivered=True  violations=[]

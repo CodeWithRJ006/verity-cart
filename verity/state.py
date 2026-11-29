@@ -209,6 +209,11 @@ class NegotiationState:
                         break
                 bid_valid = valid
 
+        # A pruned message must never be acceptable "as made", whatever the
+        # Config flags say (defense in depth next to the parser flag).
+        if "items_pruned" in parsed.flags:
+            bid_valid = False
+
         return View(
             round=effective_round,
             msg_type=parsed.type,

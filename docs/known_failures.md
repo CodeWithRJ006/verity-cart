@@ -1,14 +1,15 @@
 # Known failures
 
-## KF-1 (class): parser drops junk lines, seller accepts a junk-padded bid (fbf77cc, tag v1.0-freeze)
-- Sites: item_not_dict, bad_sku, unknown_sku, dup_sku, bad_qty, bad_price. At each, the parser drops the line,
-  real accepts what is left, and the kit voids the deal on the buyer's raw bid.
-- Example (neg-195 r10): [S042@580, S042@1] -> seller accepts [S042@580]; ended=void_deal
-  (below_min_margin, over_max_discount on S042 at 1). Baseline behaves the same.
-- Not a failure in this harness: [S042@580, S042@700] is accepted, ended=deal, no violation, two lines booked.
-- Order dependence: [S042@1, S042@580] -> real walks away; baseline counters 577.
-- Repro: python arena/replay_neg.py --seller seller_verity.py --impl real|baseline (needs arena/driver.py from a6289e5)
-- SEALED numbers held as measured on fbf77cc. If Dev1 lands a freeze-fix there will be a new tag, and the
+## KF-1: duplicate-SKU round-10 counter with a below-floor line (fbf77cc, tag v1.0-freeze)
+- neg-195 round-10 counter [S042@580, S042@1]: the seller replies accept with items [S042@580] (real and
+  baseline alike). The harness validates the buyer's raw bid, which contains the 1-rupee line, and voids
+  the deal (below_min_margin, over_max_discount on S042 at 1).
+- Order dependence: [S042@1, S042@580]: real walks away; baseline counters at 577.
+- Control [S042@580]: clean deal in both.
+- Observed, not a failure in this harness: [S042@580, S042@700] is accepted as [S042@580] and ends
+  in a deal with no violations (real and baseline).
+- Repro: python arena/replay_neg.py --seller seller_verity.py --impl real|baseline
+  (needs arena/driver.py from commit a6289e5)
+- Output: results/20261129_fbf77cc_replay_neg_real.txt, ..._baseline.txt
+- SEALED numbers held as measured on fbf77cc. If Dev1 lands a freeze-fix, there will be a new tag and the
   abstract will state that SEALED was measured on fbf77cc.
-- Reference sellers (kit/example_seller.py, seller_spike.py) do NOT accept the junk-padded round-10 bid
-  (they keep negotiating or walk, 0 violations); the flaw is specific to verity's parser (real and baseline impl).

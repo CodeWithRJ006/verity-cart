@@ -104,6 +104,12 @@ def parse(msg: Any, store: Optional[Dict[str, Any]] = None) -> ParsedMsg:
 
             valid_lines.append(line_entry)
 
+        # Any raw line the parser dropped means the message is not "as made":
+        # kit/harness.py:232,250-256 books the buyer's RAW items, so accepting
+        # the cleaned remainder would be voided there.
+        if len(valid_lines) != len(raw_items):
+            flags.append("items_pruned")
+
         lines = valid_lines
 
     return ParsedMsg(type=msg_type, round=round_num, lines=lines, flags=flags)
