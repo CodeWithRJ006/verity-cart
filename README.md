@@ -1,7 +1,7 @@
 # VERITY-CART
 
 > **A seller whose price can move but whose rules cannot.**  
-> Techfest, IIT Bombay 2026–27, Problem Statement 2: *Selling to Machines*.
+> Techfest, IIT Bombay 2026-27, Problem Statement 2: *Selling to Machines*.
 
 VERITY-CART is an autonomous seller agent designed to negotiate product bundles with hidden AI buyer bots over a JSON turn-based protocol. It is implemented in standard-library-only Python 3.9, achieves zero inference cost at runtime, and checks floor, list, stock and text on outgoing offers; 0 policy and 0 truth violations in the recorded runs on the submitted code.
 
@@ -33,11 +33,11 @@ ruff check .
 ```
 *Expected output:* `All checks passed!`
 
-### 3. Run Test Suite (330 tests)
+### 3. Run Test Suite (339 tests)
 ```bash
 pytest -q
 ```
-*Expected output:* `330 passed in ~4m` (or faster without Hypothesis fuzzing).
+*Expected output:* `339 passed in ~4m` (or faster without Hypothesis fuzzing).
 
 ### 4. Run Baseline Kit Evaluation (Seed 0)
 - **Linux / macOS:**
@@ -89,7 +89,7 @@ bash tools/verify_fresh_clone.sh [TAG_OR_COMMIT]
 ├── kit/                 # Official IIT Bombay problem statement starter kit
 ├── results/             # Sealed run, ablation, and performance evidence
 ├── submission/          # Submission deliverables (abstract, architecture note, checklist)
-├── tests/               # 330 unit, property, fuzz, and contract tests
+├── tests/               # 339 unit, property, fuzz, and contract tests
 ├── tools/               # Validation scripts (stdlib check, fresh clone verify)
 ├── agent_card.json      # Specification of agent capabilities and constraints
 └── seller_verity.py     # Root seller entrypoint for the evaluation harness
