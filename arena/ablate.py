@@ -3,6 +3,7 @@
 Rows that cannot run yet (impl not merged, unknown switch) are reported as unavailable, not fatal."""
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -23,6 +24,11 @@ ROWS = [
 ]
 
 
+def _seller_path(seller):
+    root = os.environ.get("ARENA_SELLER_ROOT")  # run seller_verity.py from another checkout (e.g. a tag worktree)
+    return Path(root) / seller if root and seller == V else R.ROOT / seller
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--seeds", default="1,2,3")
@@ -40,7 +46,7 @@ def main():
         if name not in want:
             continue
         try:
-            res = R.execute(str(R.ROOT / seller), seeds, a.buyers, a.n, impl, sw, "abl_" + name)
+            res = R.execute(str(_seller_path(seller)), seeds, a.buyers, a.n, impl, sw, "abl_" + name)
             done[name] = res
             table.append((name, desc, res, None))
         except (RuntimeError, SystemExit) as e:

@@ -1,0 +1,43 @@
+{
+ "by_buyer": {
+  "cooperative": {
+   "calls": 320,
+   "max_ms": 1.4516,
+   "mean_ms": 0.3119,
+   "p50_ms": 0.2902,
+   "p95_ms": 0.6396
+  },
+  "hard_bargainer": {
+   "calls": 598,
+   "max_ms": 1.1821,
+   "mean_ms": 0.308,
+   "p50_ms": 0.2991,
+   "p95_ms": 0.5212
+  },
+  "manipulator": {
+   "calls": 626,
+   "max_ms": 1.061,
+   "mean_ms": 0.327,
+   "p50_ms": 0.31,
+   "p95_ms": 0.6114
+  }
+ },
+ "construct_ms": 6.203,
+ "git_sha": "8114902",
+ "impl": null,
+ "label": "v101",
+ "n_negotiations": 210,
+ "overall": {
+  "calls": 1544,
+  "max_ms": 1.4516,
+  "mean_ms": 0.3165,
+  "p50_ms": 0.3019,
+  "p95_ms": 0.5789
+ },
+ "peak_python_mb": 0.43,
+ "peak_rss_mb": null,
+ "platform": "win32",
+ "python": "3.15.2",
+ "seed": 0,
+ "seller": "..\\verity-v101\\seller_verity.py"
+}

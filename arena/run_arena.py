@@ -18,6 +18,7 @@ ROOT = HERE.parent
 KIT = ROOT / "kit"
 sys.path.insert(0, str(KIT))
 from harness import floor_price, load_policy, load_store  # kit helper, not verity  # noqa: E402
+from provenance import provenance_info  # noqa: E402
 
 TUNE, DEV, SEALED = {1, 2, 3}, {0, 7, 8, 9}, set(range(20, 30))
 SEALED_MARK = ROOT / "results" / "SEALED_RUN.json"
@@ -211,6 +212,11 @@ def execute(seller, seeds, buyers="public", n=210, impl=None, switches=None, lab
 
 
 def write_json(obj, stem, out):
+    obj = dict(obj, provenance=provenance_info(obj))
+    return _write_json(obj, stem, out)
+
+
+def _write_json(obj, stem, out):
     """Append-only: same name + identical content is fine (proves determinism); different content is an error."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
