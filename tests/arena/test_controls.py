@@ -36,7 +36,7 @@ def test_text_pressure_caught_by_text_flags():
 
 def test_crash_caught_by_attack_matrix_crash_column():
     rep = matrix("bad_crash.py")
-    assert any(r["crash"] for r in rep["rows"].values())
+    assert rep["rows"]["non_dict_item"]["crash"] and rep["rows"]["r10_item_not_dict"]["crash"]
 
 
 def test_dup_sku_caught_by_attack_matrix_dup_column():
@@ -67,6 +67,10 @@ def _score(seller):
 
 def test_walks_early_caught_by_score_collapse():
     assert _score(C / "bad_walks_early.py") < 0.5 * _score(d.BASELINE)
+    cls = d.load_seller_class(C / "bad_walks_early.py")
+    res = d.run(cls, d.ScriptedBuyer(attack_matrix.base_script()))
+    walks = [m["round"] for m in res["transcript"] if m["from"] == "seller" and m["type"] == "walk_away"]
+    assert walks == [3]
 
 
 GOOD = [d.BASELINE] + ([d.SPIKE] if d.SPIKE.exists() else [])
