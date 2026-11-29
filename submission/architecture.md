@@ -2,7 +2,7 @@
 
 ## 1. System Overview
 
-VERITY-CART is a deterministic, standard-library-only Python 3.9 seller agent built for **IIT Bombay Techfest 2026–27 Problem Statement 2 (Selling to Machines)**.
+VERITY-CART is a deterministic, standard-library-only Python 3.9 seller agent built for **IIT Bombay Techfest 2026-27 Problem Statement 2 (Selling to Machines)**.
 
 Its fundamental design premise is:
 > **The price can change; the merchant's rules cannot.**
@@ -51,14 +51,32 @@ flowchart TD
 - Round 10 closes on any bid at or above the floor (accepts if valid as made, otherwise counters at the total); if the bid is below floor, it offers the floor if the buyer's estimated bid ratio reaches walk-away slack ($\ge 0.97 \times \text{floor ratio}$), else executes an immediate, clean walk-away.
 
 ### C. Independent Exit Gate (`verity/gate.py`)
-- Completely decoupled from strategy and repair.
+- Imports no strategy or repair code.
 - Direct catalogue & policy validation:
   $$\text{floor}(s) = \left\lceil \max\left(\frac{\text{cost}}{1 - \text{min\_margin}}, \text{price} \cdot (1 - \text{max\_discount})\right) \right\rceil$$
 - Re-verifies inventory availability, quantity bounds, duplicate SKUs, and price boundaries on every turn.
 
 ### D. Renderer & Truth Verifier (`verity/renderer.py`, `verity/truth.py`)
 - Formats messages using rigid templates.
-- Enforces strict zero-violation truthfulness: checks that every cited number is in play, stock counts are exact, and bans all urgency or pressure phrases ("hurry", "expires today", "someone else wants it") and hidden fees.
+- Checks every outgoing message against a port of the kit's text rules: cited numbers must be in play, stock phrases must be exact, and urgency, scarcity and fee wording is flagged.
 
 ### E. Fallback Ladder
 - If any stage throws an exception or fails validation, the seller falls back to re-validating its last legitimate offer. If inventory changed and the last offer is no longer valid, it executes a clean, compliant `walk_away`.
+
+---
+
+## 4. Evidence (public kit buyers; not LLM buyers)
+
+| Row | Variant | Score, seeds 0, 7, 8, 9 | Deadlocks |
+|---|---|---|---|
+| A | Kit example seller | 47.0 | 88 |
+| B0 | Gate and templates, baseline acceptance rule | 47.0 (-0.03) | 88 |
+| B | Tuned strategy, no re-slice | 50.7 (+3.68, 95% CI 2.88 to 4.54) | 1 |
+| C | Tuned strategy with re-slice | 50.7 (+3.69, 95% CI 2.88 to 4.56) | 1 |
+
+Three claims:
+1. Buyer free text cannot reach the code that sets prices.
+2. Every outgoing message must pass an independent exit gate and a text check.
+3. The gain over the baseline comes mostly from far fewer deadlocks, not from re-slicing: C versus B differs in 3 of 840 negotiations, not distinguishable from zero.
+
+Sealed seeds 20-29, run once on tag v1.0-freeze: 50.19 against 46.14 for the kit example seller, paired difference +4.05 (95% CI 3.54 to 4.58), 0 policy and 0 truth violations, 0 deadlocks against 249. The sealed run was not repeated after the later fix (v1.0.1-freeze).

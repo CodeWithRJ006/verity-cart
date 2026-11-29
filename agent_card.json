@@ -7,22 +7,22 @@
   "description": "Deterministic, standard-library-only Python 3.9 seller agent that negotiates bundles with autonomous buyer bots while strictly enforcing merchant policy and store truthfulness.",
   "architecture": {
     "runtime": "Python 3.9+ standard library only (zero external pip packages)",
-    "determinism": "Strictly deterministic; zero unseeded randomness, zero network calls, zero LLMs at runtime",
+    "determinism": "Deterministic by design: no unseeded randomness, no network calls, no LLM at runtime.",
     "text_isolation": "Free text never influences money decisions. The strategy core sees only the typed View dataclass (round, bid ratios, validity flags).",
     "exit_gate": "Independent exit gate (verity/gate.py) re-computes floor, list, stock, and duplicates directly from the store catalogue and policy, trusting nothing upstream.",
-    "truthfulness": "Template-based renderer and independent truth checker (verity/truth.py) preventing price hallucinations, fake scarcity, pressure tactics, and hidden fees.",
-    "fallback_ladder": "Multi-tier safety ladder: Strategy decision -> Re-validated last offer -> Safe walk_away. Never crashes, never outputs an invalid offer."
+    "truthfulness": "Template-based renderer; every outgoing text is checked by a port of the kit's text rules (numbers in play, stock phrases, pressure, scarcity and fee words).",
+    "fallback_ladder": "Every outgoing message must pass the independent exit gate and the text check. On any failure the seller falls back to its last offer re-validated against the current state, then to a walk_away."
   },
   "capabilities": {
     "can_negotiate": [
       "Multi-item bundle allocations preserving basket feasibility",
       "Concessions along a parameterized target curve falling from list price to bundle floor by round 7",
       "Total-preserving re-slice of buyer aggregate offers across items within individual SKU floor prices",
-      "Round-10 closing concessions down to walk-away slack (r10_close_margin)"
+      "At round 10: accepts any valid bid at or above the floor; if the bid is below the floor but within the configured margin (r10_close_margin), offers the floor; otherwise walks away."
     ],
     "cannot_negotiate": [
       "Any unit price below category minimum margin (cost / (1 - min_margin))",
-      "Any unit price exceeding maximum discount (price * (1 - max_discount))",
+      "Any unit price below the maximum-discount floor (price * (1 - max_discount))",
       "Any unit price above list price",
       "Out-of-stock items (stock = 0)",
       "Quantities exceeding current inventory (qty > stock)",
@@ -33,6 +33,6 @@
   "performance": {
     "runtime_latency": "p50: 0.30 ms, p95: 0.58 ms per turn (arena/perf.py)",
     "peak_memory": "0.43 MB (tracemalloc)",
-    "inference_cost": "$0.00 (stdlib Python 3.9, no model/API calls)"
+    "inference_cost": "$0.00 per negotiation for model or API calls (none are made); hosting not included"
   }
 }
