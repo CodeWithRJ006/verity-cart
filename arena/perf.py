@@ -97,7 +97,7 @@ def main():
     play(seller_cls, store, policy, a.seed, a.n)
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-    res = {"git_sha": R.git_sha(), "label": a.label, "seller": a.seller, "impl": a.impl, "seed": a.seed,
+    res = {"git_sha": R.git_sha(), "label": a.label, "seller": str(Path(a.seller).resolve()), "impl": a.impl, "seed": a.seed,
            "n_negotiations": a.n, "overall": summary(ms), "by_buyer": by, "construct_ms": round(construct_ms, 3),
            "peak_python_mb": round(peak / 1e6, 2), "peak_rss_mb": peak_rss_mb(), "python": sys.version.split()[0],
            "platform": sys.platform}
