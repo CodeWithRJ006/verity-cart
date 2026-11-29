@@ -6,7 +6,7 @@ A merchant that lets an agent negotiate needs one guarantee: the price can chang
 
 ## Cost estimate
 
-The seller is a deterministic, standard-library-only Python 3.9 class. It makes no model or network call at runtime, so inference cost per negotiation is zero. Per-turn latency (1,544 calls over 210 negotiations, public buyers): p50 0.30 ms, p95 0.58 ms; peak Python allocation 0.43 MB (tracemalloc; process memory not measured). Estimate: about 2.3 ms compute per negotiation.
+The seller is a deterministic, standard-library-only Python 3.9 class. It makes no model or network call at runtime, so inference cost per negotiation is zero. Per-turn latency: p50 0.30 ms, p95 0.58 ms; peak Python allocation 0.43 MB (tracemalloc; process memory not measured). Estimate: about 2.3 ms compute per negotiation.
 
 ## Innovation
 
@@ -18,11 +18,11 @@ The seller is a deterministic, standard-library-only Python 3.9 class. It makes 
 
 4. Total-preserving re-slice of a buyer's total across lines within floors. On evaluation seeds it changed 3 of 840 negotiations: mean +0.01, 95% CI 0.00 to 0.02, not distinguishable from zero.
 
-5. A parametric buyer arena with deliberately faulty control sellers that the tests must catch.
+5. A parametric buyer arena with deliberately faulty control sellers.
 
 ## Build summary
 
-Pipeline: parser, state, strategy, repair, gate, renderer, text check. The target price falls from list to the bundle floor by round 7, a bid at or above the target is taken (accepted if valid as made, otherwise countered at its total), and round 10 takes any bid at or above the floor, else offers the floor or walks away. 299 tests pass at tag v1.0.1-freeze. After the first freeze we found that a bid with malformed lines could be accepted from its cleaned items, a deal the kit voids. Such bids are no longer accepted. On the real pipeline, public seeds 0, 7, 8 and 9 (840 negotiations) give identical per-negotiation scores before and after the fix.
+Pipeline: parser, state, strategy, repair, gate, renderer, text check. The target price falls from list to the bundle floor by round 7, a bid at or above the target is taken, and round 10 takes any bid at or above the floor, else offers the floor or walks away. 299 tests pass at tag v1.0.1-freeze. After the first freeze we found that a bid with malformed lines could be accepted from its cleaned items, a deal the kit voids. Such bids are no longer accepted. On the real pipeline, evaluation seeds 0, 7, 8 and 9 (840 negotiations) give identical per-negotiation scores before and after the fix.
 
 ## Results
 
