@@ -1,0 +1,24 @@
+3.9  # Python version of the seller class
+95%  # confidence level of the bootstrap interval (not a measured value)
+840  # negotiations = 4 seeds x 210 per seed
+299  # pytest count at tag v1.0.1-freeze (verified manually)
+0  # seed id 0
+7  # seed id 7 (also "round 7" in the paragraph)
+8  # seed id 8
+9  # seed id 9
+10  # round number 10
+20  # sealed seed id
+21  # sealed seed id
+22  # sealed seed id
+23  # sealed seed id
+24  # sealed seed id
+25  # sealed seed id
+26  # sealed seed id
+27  # sealed seed id
+28  # sealed seed id
+29  # sealed seed id
+1  # ordered-list marker in Innovation
+2  # ordered-list marker in Innovation
+3  # ordered-list marker in Innovation
+4  # ordered-list marker in Innovation
+5  # ordered-list marker in Innovation
