@@ -18,7 +18,7 @@
       "Multi-item bundle allocations preserving basket feasibility",
       "Concessions along a parameterized target curve falling from list price to bundle floor by round 7",
       "Total-preserving re-slice of buyer aggregate offers across items within individual SKU floor prices",
-      "At round 10: accepts any valid bid at or above the floor; if the bid is below the floor but within the configured margin (r10_close_margin), offers the floor; otherwise walks away."
+      "At round 10: accepts any valid bid at or above the floor; if the bid is below the floor but the estimated buyer limit (last bid plus last increase) reaches 97% of the floor, offers the floor; otherwise walks away."
     ],
     "cannot_negotiate": [
       "Any unit price below category minimum margin (cost / (1 - min_margin))",

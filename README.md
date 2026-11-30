@@ -50,7 +50,7 @@ pytest -q
   ```
   *(Note: On Windows native Python, use `;` instead of `&&` in PowerShell 5.1, and pass `--no-baseline` due to kit harness `load_class` splitting drive-letter colons like `C:\`).*
 
-*Expected results on Seed 0 (from `results/ci_seed0.txt`):*
+*Expected results on Seed 0:*
 - **SCORE:** `51.9`
 - **Deal rate:** `0.771` (feasible deal rate: `1.000`)
 - **Margin kept:** `0.674`
