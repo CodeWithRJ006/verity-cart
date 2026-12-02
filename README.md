@@ -1,9 +1,26 @@
 # VERITY-CART
 
-> **A seller whose price can move but whose rules cannot.**  
-> Techfest, IIT Bombay 2026-27, Problem Statement 2: *Selling to Machines*.
+[![CI](https://github.com/CodeWithRJ006/verity-cart/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeWithRJ006/verity-cart/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-VERITY-CART is an autonomous seller agent designed to negotiate product bundles with hidden AI buyer bots over a JSON turn-based protocol. It is implemented in standard-library-only Python 3.9, achieves zero inference cost at runtime, and checks floor, list, stock and text on outgoing offers; 0 policy and 0 truth violations in the recorded runs on the submitted code.
+> **A seller whose price can move but whose rules cannot.**  
+> Built for Techfest, IIT Bombay 2026-27 (Problem Statement 2: *Selling to Machines* — prototype/competition entry).
+
+VERITY-CART is an autonomous seller agent that negotiates product bundles with hidden AI buyer bots over a turn-based JSON protocol. Implemented in standard-library-only Python 3.9+ with zero runtime inference cost, it enforces floor prices, list ceilings, stock limits, and template-based truthfulness on every outgoing offer (0 policy and 0 truth violations in recorded runs on submitted code).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Buyer JSON Turn] --> P[Parser & Line-Pruning Detector]
+    P --> S[State & Typed View]
+    S --> ST[Strategy & Re-Slice Engine]
+    ST --> G[Independent Exit Gate]
+    G --> T[Truthfulness Auditor]
+    T -->|Pass| O[Outgoing Offer / Accept]
+    G -->|Fail| F[Fallback Ladder / Walk Away]
+    T -->|Fail| F
+```
 
 ---
 
@@ -102,3 +119,30 @@ bash tools/verify_fresh_clone.sh [TAG_OR_COMMIT]
 - `v1.0-freeze` (`fbf77cc`): Initial code freeze where the single official 10-seed SEALED run was recorded (50.19 mean score, 0 violations).
 - `v1.0.1-freeze` (`5bd4f41`): Freeze-fix resolving KF-1 (pruned line acceptance). Verified 840/840 identical public negotiation results against `v1.0-freeze`. Official submitted code candidate.
 - `v1.0-submit`: Final submission tag placed on `main` once all submission pack deliverables are verified via `tools/verify_fresh_clone.sh`.
+
+---
+
+## Tech Stack
+
+- **Runtime:** Python 3.9+ (standard library only — zero third-party runtime dependencies)
+- **Testing & Quality:** `pytest`, `hypothesis` (fuzzing), `ruff`
+- **CI:** GitHub Actions (`ubuntu-22.04`, Python 3.9 & 3.12 matrix across `stub` and `real` implementations)
+
+## Project Status
+
+- **Works:** Text-isolated `View` core, independent exit gate, template truthfulness auditor, total-preserving re-slice engine, 339 unit/property/fuzz tests, 25-scenario attack matrix, and kit seed-0 evaluation.
+- **Scope:** Competition prototype built for the IIT Bombay Techfest evaluation harness (no live payment/checkout integration).
+- **Next:** Multi-round opponent modeling within the same deterministic exit-gate boundary.
+
+## Security & Known Limitations
+
+- **Threat model:** Untrusted buyer natural-language text is never passed to pricing logic; all numerical decisions are recomputed from the store catalog and policy in `verity/gate.py`.
+- **Limitations:** Concession curves are tuned against the provided evaluation buyer bots and assume the turn-based JSON envelope contract defined in `kit/`.
+
+## License
+
+[Apache License 2.0](LICENSE)
+
+---
+
+*Built with AI coding assistance (Google Antigravity); design and verification by me.*
